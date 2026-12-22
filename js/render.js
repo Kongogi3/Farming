@@ -103,6 +103,17 @@ export class Renderer {
       const bx = 14 * TS + Math.sin(this.t * 0.9) * 14, by = 35 * TS + Math.cos(this.t * 1.4) * 3;
       list.push({ by: by + 16, fn: () => x.drawImage(art.b.boat, Math.round(bx), Math.round(by)) });
     }
+    if ((s.up.truck | 0) > 0) {
+      const tx = 52 * TS + Math.sin(this.t * 0.55) * (14 * TS);
+      const ty = (13.2 + FARM_Y) * TS;
+      const flip = Math.cos(this.t * 0.55) < 0;
+      list.push({ by: ty + 16, fn: () => {
+        x.save();
+        if (flip) { x.translate(Math.round(tx) + 32, Math.round(ty)); x.scale(-1, 1); x.drawImage(art.b.truck, 0, 0); }
+        else x.drawImage(art.b.truck, Math.round(tx), Math.round(ty));
+        x.restore();
+      } });
+    }
     list.push({ by: pl.y + 3, fn: () => this.drawPlayer(pl, s) });
     list.sort((a, b) => a.by - b.by); for (const e of list) e.fn();
     this.drawIndicators(s, ui);

@@ -78,7 +78,7 @@ function findTarget() {
     case 'market': return { ...base, label: '시장', run: () => G.open('market') };
     case 'board': return { ...base, label: '게시판', run: () => G.open('board') };
     case 'seedshop': case 'equip': case 'hr': case 'clinic': case 'mart':
-    case 'fishing': case 'seafood_mkt': case 'logging': case 'mine': case 'oilfield':
+    case 'fishing': case 'baitshop': case 'seafood_mkt': case 'logging': case 'mine': case 'oilfield':
     case 'factory_hub': case 'mymart': case 'warehouse': case 'hq': case 'global_hub':
       return { ...base, label: o.label, run: () => G.open(o.kind) };
     case 'client': return { ...base, label: o.label, run: () => G.open('client', { id: o.client }) };

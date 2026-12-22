@@ -18,7 +18,7 @@ export function newGame({ diff = 'normal', perk = null, seed = Date.now() & 0x7f
     plots: Array.from({ length: 36 }, (_, i) => ({ u: i < 6, crop: null, prog: 0, w: 0 })),
     plotPack: 0,
     houses: {}, machines: {}, factories: {}, workers: {}, execs: {}, up: {}, auto: { crops: [] },
-    boat: 0, warehouse: 0, myMart: { level: 0, dailySold: 0 },
+    boat: 0, warehouse: 0, oilFacility: false, myMart: { level: 0, dailySold: 0 },
     mart: { found: false, quota: {}, done: {}, sat: 0 },
     clients: CLIENTS.map((c) => ({ id: c.id, found: false, trust: 0, order: null, next: 0 })),
     corps: D.GLOBAL_CORPS.map((c) => ({ id: c.id, trust: 0, contract: null, next: 0 })),
@@ -531,13 +531,24 @@ export function gather(s, zone, by = 'player', to = 'pack') {
     const w = work(s, cost); if (!w.ok) return w;
   }
   if (zone === 'fishing') {
+    if (have(s, 'bait', ['pack', 'store']) < 1) return { ok: false, msg: '낚시 미끼가 없어요! 낚시 용품점에서 미끼를 사세요.' };
+    if (by === 'player') { const w = work(s, 2); if (!w.ok) return w; }
+    takeAny(s, 'bait', 1, ['pack', 'store']);
     const boat = D.BOATS[s.boat | 0];
     const mult = boat.catchMult * (s.perk === 'angler' ? 1.35 : 1);
     const pool = boat.deep ? ['fish', 'fish', 'shrimp', 'tuna'] : ['fish'];
     const it = pick(s, pool);
     const q = Math.max(1, Math.round((1 + rnd(s) * 1.2) * mult));
     const got = add(s, to, it, q);
-    return { ok: true, msg: `${ITEMS[it].name} +${got}`, item: it };
+    return { ok: true, msg: `${ITEMS[it].name} +${got} (미끼 -1)`, item: it };
+  }
+  if (zone === 'oilfield') {
+    if (!s.oilFacility) return { ok: false, msg: '먼저 원유 시추 시설에 투자해 건설해야 해요!' };
+    if ((s.workers.driller | 0) < 1) return { ok: false, msg: '원유를 채취하려면 전문 기술자(석유 시추공)를 고용해야 해요!' };
+    if (by === 'player') { const w = work(s, 1.5); if (!w.ok) return w; }
+    const q = Math.max(1, Math.round((1 + rnd(s) * 1.2) * (s.perk === 'miner' ? 1.3 : 1)));
+    const got = add(s, to, 'crude', q);
+    return { ok: true, msg: `원유 +${got}`, item: 'crude' };
   }
   if (zone === 'logging') {
     const q = Math.max(1, Math.round((2 + rnd(s)) * (s.perk === 'miner' ? 1.3 : 1)));
@@ -557,6 +568,15 @@ export function gather(s, zone, by = 'player', to = 'pack') {
     return { ok: true, msg: `원유 +${got}`, item: 'crude' };
   }
   return { ok: false, msg: '알 수 없는 작업' };
+}
+
+export function buildOilFacility(s) {
+  if (s.oilFacility) return { ok: false, msg: '이미 원유 시추 시설이 있어요.' };
+  if (D.OIL_FACILITY.lv > s.level) return { ok: false, msg: `레벨 ${D.OIL_FACILITY.lv}에 투자할 수 있어요.` };
+  if (!spend(s, D.OIL_FACILITY.cost)) return { ok: false, msg: '투자 자금이 모자라요.' };
+  s.oilFacility = true;
+  addLog(s, '🛢️ 원유 시추 시설 완공! 이제 석유 시추공을 고용해 원유를 채취할 수 있어요.');
+  return { ok: true, msg: '원유 시추 시설 건설 완료!' };
 }
 
 export function buyBoat(s) {

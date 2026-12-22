@@ -99,6 +99,7 @@ export const ITEMS = {
   cargo_ship:  { name: '대형 화물선', cat: 'heavy', price: 2850, shelf: 99999, energy: 0 },
   feed:     { name: '사료',       cat: 'other',    price: 4,   shelf: 99999, energy: 0, noSell: true },
   box:      { name: '택배 상자',  cat: 'other',    price: 6,   shelf: 99999, energy: 0, noSell: true },
+  bait:     { name: '낚시 미끼',  cat: 'other',    price: 8,   shelf: 99999, energy: 0, noSell: true },
 };
 for (const [id, c] of Object.entries(CROPS)) ITEMS[id] = { name: c.name, cat: c.cat, price: c.price, shelf: c.shelf, energy: c.energy, crop: true };
 
@@ -222,6 +223,7 @@ export const WAREHOUSE_UP = [
   { lv: 2, name: '광역 물류 센터', cost: 12000, cap: 1000, exportBonus: 1.25 },
   { lv: 3, name: '글로벌 허브 창고', cost: 30000, cap: 2500, exportBonus: 1.45 },
 ];
+export const OIL_FACILITY = { cost: 4500, lv: 4, name: '원유 시추 시설' };
 
 // 공장 및 산업 제조
 export const FACTORIES = {

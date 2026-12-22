@@ -155,12 +155,24 @@ export const SCREENS = {
   menu(G) {
     return { title: '☰ 메뉴', body: h('div', null, btn('▶ 계속하기', () => G.close(), 'pri'), btn('📖 게임 방법', () => G.open('help')), btn('📋 순위 보기', () => G.open('board')), btn(G.sound ? '🔊 소리 켜짐 (누르면 끔)' : '🔇 소리 꺼짐 (누르면 켬)', () => { G.sound = !G.sound; try { localStorage.setItem('farmgame-opt-v1', JSON.stringify({ sound: G.sound })); } catch (e) { /* */ } G.refresh(); }), btn('💾 저장하고 처음 화면으로', () => G.toTitle()), btn('🏳️ 이번 판 포기하기', () => { if (confirm('이번 판을 포기할까요?')) G.giveUp(); }, 'bad'), note('자동으로 저장돼요. 게임 시간은 화면을 켜고 플레이할 때만 흘러요.')) };
   },
-  // ---------- 북부 새 마을: 낚시·자원·공장·마트·창고·본사·국제무역 ----------
+  // ---------- 북부 새 마을: 낚시·미끼·자원·공장·마트·창고·본사·국제무역 ----------
+  baitshop(G) {
+    const s = G.s; const price = D.ITEMS.bait.price;
+    return { title: '🪱 낚시 용품점', body: h('div', null,
+      capBars(G),
+      sec('낚시 미끼 구입', note(`현재 보유 미끼: ${S.have(s, 'bait', ['pack', 'store'])}개 (개당 ${price}G)`),
+        h('div', { class: 'bs' },
+          btn(`5개 (${price * 5}G)`, () => G.act(S.buyItem(s, 'bait', 5, 'pack')), 'pri'),
+          btn(`20개 (${price * 20}G)`, () => G.act(S.buyItem(s, 'bait', 20, 'pack')), 'sun'),
+          btn(`50개 (${price * 50}G)`, () => G.act(S.buyItem(s, 'bait', 50, 'pack'))))),
+      note('호수 낚시터나 전문 어부가 낚시를 할 때마다 미끼 1개가 소모됩니다.')) };
+  },
   fishing(G) {
     const s = G.s; const cur = D.BOATS[s.boat | 0]; const next = D.BOATS[(s.boat | 0) + 1];
+    const baits = S.have(s, 'bait', ['pack', 'store']);
     return { title: '🎣 호수 낚시터 · 선박', body: h('div', null,
       capBars(G),
-      sec('직접 낚시하기', note(`현재 선박: ${cur.name} (${cur.desc})`), btn('🎣 낚시하기 (체력 2)', () => G.act(S.gather(s, 'fishing')), 'pri')),
+      sec('직접 낚시하기', note(`현재 선박: ${cur.name} · 보유 미끼: ${baits}개`), btn('🎣 낚시하기 (미끼 1 · 체력 2)', () => G.act(S.gather(s, 'fishing')), 'pri', baits < 1)),
       sec('선박 구입·업그레이드', next ? h('div', { class: 'card' }, row(h('div', { class: 'nm' }, h('b', null, next.name), h('small', null, `${next.desc} · 레벨 ${next.lv}`)), btn(G$(Math.round(next.cost * (s.perk === 'angler' ? 0.8 : 1))), () => G.act(S.buyBoat(s)), 'sun', next.lv > s.level))) : note('최고급 원양 어선을 보유 중이에요!')),
       note('직원 소개소에서 [전문 어부]를 고용하면 자동으로 물고기를 잡아요.')) };
   },
@@ -188,8 +200,14 @@ export const SCREENS = {
     return { title: '⛏️ 광산', body: h('div', null, capBars(G), sec('광물 채굴', note(`철광석 ${S.have(s, 'iron')} · 석탄 ${S.have(s, 'coal')} · 규소 ${S.have(s, 'silicon')}`), btn('⛏️ 광물 캐기 (체력 2)', () => G.act(S.gather(s, 'mine')), 'pri')), note('레벨 4부터 반도체 원료 [규소·희토류]가 나와요. [숙련 광부] 고용 가능!')) };
   },
   oilfield(G) {
-    const s = G.s;
-    return { title: '🛢️ 유전', body: h('div', null, capBars(G), sec('원유 시추', note(`보유 원유: ${S.have(s, 'crude')}개`), btn('🛢️ 원유 뽑기 (체력 2)', () => G.act(S.gather(s, 'oilfield')), 'pri')), note('원유는 제약·전자제품 공장에서 사용돼요. [석유 시추공] 고용 가능!')) };
+    const s = G.s; const drillers = s.workers.driller | 0;
+    return { title: '🛢️ 유전', body: h('div', null, capBars(G),
+      !s.oilFacility
+        ? sec('원유 시추 시설 투자', note(`원유를 채취하려면 먼저 ${D.OIL_FACILITY.name}을(를) 건설해야 합니다. (레벨 ${D.OIL_FACILITY.lv})`), btn(`시설 투자 (${G$(D.OIL_FACILITY.cost)})`, () => G.act(S.buildOilFacility(s)), 'sun', D.OIL_FACILITY.lv > s.level))
+        : sec('원유 시추', note(`보유 원유: ${S.have(s, 'crude')}개 · 고용된 시추공: ${drillers}명`),
+            drillers < 1 ? note('⚠️ 전문 기술자(석유 시추공)를 1명 이상 고용해야 원유를 채취할 수 있어요! (직원 소개소에서 고용)') : null,
+            btn('🛢️ 원유 뽑기 (체력 1.5)', () => G.act(S.gather(s, 'oilfield')), 'pri', drillers < 1)),
+      note('원유는 제약·전자제품 공장에서 사용돼요.')) };
   },
   factory_hub(G) {
     const s = G.s;

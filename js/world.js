@@ -23,6 +23,7 @@ export const BUILD = [
   { id: 'mart', spr: 'mart', x: 61, y: 8 + FARM_Y, w: 6, h: 4, label: '해피 마트', hint: '정기 납품' },
   // 북부 새 마을 건물
   { id: 'seafood_mkt', spr: 'seafood', x: 22, y: 36, w: 4, h: 4, label: '수산물 시장', hint: '수산물 거래·시세' },
+  { id: 'baitshop', spr: 'baitshop', x: 28, y: 36, w: 4, h: 4, label: '낚시 용품점', hint: '낚시 미끼 구입' },
   { id: 'seafood_rest', spr: 'seafood_rest', x: 22, y: 27, w: 4, h: 4, label: '호수 횟집', client: 'seafood_rest' },
   { id: 'dept', spr: 'dept', x: 43, y: 26, w: 5, h: 4, label: '북부 백화점', client: 'dept' },
   { id: 'tech_mart', spr: 'tech_mart', x: 51, y: 26, w: 4, h: 4, label: '미래 테크몰', client: 'tech_mart' },

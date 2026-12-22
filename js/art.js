@@ -95,7 +95,7 @@ const ICON = { // shape, color(s)
   egg: ['egg', '#f7ead2'], duckegg: ['egg', '#cfe8d8'], milk: ['bottle', '#fdfdfd', '#6fb3e8'], goatmilk: ['bottle', '#f3ecd8', '#e8a85a'], wool: ['ball', '#f4f1ea'], honey: ['jar', '#f2b82a', '#7a4a1a'], butter: ['block', '#f9e27a'], yogurt: ['cup', '#fdfdfd', '#e88aa8'], cheese: ['wedge', '#f7d23a'], goatcheese: ['wedge', '#f4ead0'], icecream: ['cone', '#f6c6d8'],
   flour: ['sack', '#f4ede0'], cornmeal: ['sack', '#f2d46a'], bread: ['loaf', '#d9984a'], cookie: ['round', '#c8884a'], honeycookie: ['round', '#e0a84a'], pie: ['pie', '#e8a040'], tart: ['pie', '#e86a8a'], cornbread: ['loaf', '#f2c84a'], strawjam: ['jar', '#e5486a', '#fdfdfd'], grapejam: ['jar', '#7a4bb0', '#fdfdfd'], sauce: ['jar', '#e0443a', '#fdfdfd'], pickle: ['jar', '#f28c28', '#fdfdfd'],
   grapejuice: ['bottle', '#7a4bb0', '#fdfdfd'], tomatojuice: ['bottle', '#e0443a', '#fdfdfd'], yarn: ['ball', '#e86a8a'], scarf: ['scarf', '#e86a8a'], oil: ['bottle', '#f2c200', '#fdfdfd'], salad: ['bowl', '#74cf58'], fries: ['fries', '#f2c84a'], omelet: ['omelet', '#f7d23a'], pizza: ['pizza', '#f0b050'],
-  feed: ['sack', '#c9a066'], box: ['box', '#c9a066'],
+  feed: ['sack', '#c9a066'], box: ['box', '#c9a066'], bait: ['round', '#e86a8a'],
   custard: ['cup', '#f9e076', '#e8b838'], braised_duckegg: ['bowl', '#9e5a2a'],
   fish: ['fish', '#5aaae0'], shrimp: ['fish', '#f2785c'], tuna: ['fish', '#3a6aa8'],
   wood: ['block', '#8a5a2a'], iron: ['ore', '#9aa4b2'], coal: ['ore', '#3b3f46'], silicon: ['ore', '#6ad2e8'], crude: ['bottle', '#2a2a32', '#4a4a55'],
@@ -187,6 +187,8 @@ export function buildings() {
   B.pond = mk(64, 48, (x) => { for (let Y = 0; Y < 48; Y++) for (let X = 0; X < 64; X++) { const dx = (X - 32) / 30, dy = (Y - 24) / 22; const d = dx * dx + dy * dy; if (d < 1) { x.fillStyle = d > 0.82 ? '#3a8ac8' : '#4aa3df'; x.fillRect(X, Y, 1, 1); if (d < 0.8 && ((X + Y * 3) % 11 === 0)) { x.fillStyle = '#7fcaf5'; x.fillRect(X, Y, 3, 1); } } else if (d < 1.12) { x.fillStyle = '#b8a070'; x.fillRect(X, Y, 1, 1); } } });
   // 북부 새 마을 & 산업·대기업 건물
   B.seafood = building(64, 52, { wall: '#d8f0ff', roof: '#2a78b8', door: 10, sign: 'fish', winX: [8, 48] });
+  B.baitshop = building(64, 52, { wall: '#e8f4d8', roof: '#3a9a78', door: 8, sign: 'bait', winX: [8, 48] });
+  B.truck = ol(32, 18, (x) => { rc(x, 2, 4, 18, 10, '#4a8ad0'); rc(x, 20, 6, 9, 8, '#e0443a'); rc(x, 22, 7, 5, 4, '#bfe6ff'); rc(x, 5, 13, 5, 4, '#222'); rc(x, 21, 13, 5, 4, '#222'); px(x, 7, 15, '#aaa'); px(x, 23, 15, '#aaa'); });
   B.seafood_rest = client('#ffe4d0', '#d8553a', 'fish');
   B.dept = building(80, 60, { wall: '#f6e8f4', roof: '#984898', door: 12, sign: 'coat', winX: [10, 62] });
   B.tech_mart = shop('#d8e8f8', '#3060a0', 'chip');

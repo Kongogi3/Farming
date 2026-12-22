@@ -1,5 +1,5 @@
 // 자동 생성 (tools/make_sw.mjs). 수정하지 마세요.
-const CACHE = 'farmgame-vmxz8oevj';
+const CACHE = 'farmgame-vmxz9jdwl';
 const FILES = [
  "./",
  "./css/style.css",
